@@ -16,6 +16,7 @@ import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import AgentPromptSettings from "../components/AgentPromptSettings";
+import WhatsappConnectionSettings from "../components/WhatsappConnectionSettings";
 import { WEEKDAYS } from "../constants/constants";
 import {
   BarberService,
@@ -569,6 +570,8 @@ export default function AdminSettings() {
             </div>
           </div>
         </section>
+
+        <WhatsappConnectionSettings />
 
         <section className="space-y-4">
           <div className="flex items-center space-x-2">

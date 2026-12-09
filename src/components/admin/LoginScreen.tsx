@@ -2,6 +2,7 @@ import { Scissors } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { motion } from "motion/react";
+import { ADMIN_PIN_STORAGE_KEY } from "../../services/whatsappService";
 
 interface LoginScreenProps {
   shopName: string;
@@ -17,6 +18,8 @@ export default function LoginScreen({ shopName, logoUrl, onLogin }: LoginScreenP
     e.preventDefault();
     if (pin === adminPin) {
       sessionStorage.setItem("barber_admin_auth", "true");
+      // Enviado às funções /api (ex.: conexão do WhatsApp), que conferem o PIN no servidor.
+      sessionStorage.setItem(ADMIN_PIN_STORAGE_KEY, pin);
       onLogin();
     } else {
       toast.error("PIN Inválido");

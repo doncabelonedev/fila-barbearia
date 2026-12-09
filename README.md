@@ -16,7 +16,7 @@ Documentação completa: [`AGENTS.md`](./AGENTS.md).
 
 ```bash
 npm install
-cp .env.example .env       # preencher VITE_SUPABASE_URL, VITE_SUPABASE_API_KEY, VITE_ADMIN_PIN
+cp .env.example .env       # preencher VITE_SUPABASE_URL, VITE_SUPABASE_API_KEY, VITE_ADMIN_PIN e WAHA_*
 npm run dev                # http://localhost:3000
 ```
 
@@ -47,6 +47,8 @@ projeto).
 ## Estrutura
 
 ```
+api/            # funções serverless da Vercel (ex.: /api/whatsapp -> WAHA)
+server/         # código só de servidor (cliente WAHA, plugin de dev que serve /api)
 src/
 ├── lib/        # supabase client, storage, nameUtils
 ├── hooks/      # useQueue, useQueueActions, useShopSettings, useWebhookNotifications

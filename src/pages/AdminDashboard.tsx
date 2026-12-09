@@ -18,6 +18,7 @@ import QueueList from "../components/admin/QueueList";
 import RemoveConfirmModal from "../components/admin/RemoveConfirmModal";
 import StatsCards from "../components/admin/StatsCards";
 import { DropResult } from "@hello-pangea/dnd";
+import { ADMIN_PIN_STORAGE_KEY } from "../services/whatsappService";
 
 async function updateShopSettings(patch: Record<string, unknown>) {
   const { data: current } = await supabase
@@ -459,6 +460,7 @@ export default function AdminDashboard() {
 
   const handleLogout = () => {
     sessionStorage.removeItem("barber_admin_auth");
+    sessionStorage.removeItem(ADMIN_PIN_STORAGE_KEY);
     setIsAuthenticated(false);
   };
 

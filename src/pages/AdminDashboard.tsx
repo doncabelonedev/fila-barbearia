@@ -17,6 +17,7 @@ import LoginScreen from "../components/admin/LoginScreen";
 import QueueList from "../components/admin/QueueList";
 import RemoveConfirmModal from "../components/admin/RemoveConfirmModal";
 import StatsCards from "../components/admin/StatsCards";
+import WhatsappOfflineWarning from "../components/admin/WhatsappOfflineWarning";
 import { DropResult } from "@hello-pangea/dnd";
 import { ADMIN_PIN_STORAGE_KEY } from "../services/whatsappService";
 
@@ -501,6 +502,7 @@ export default function AdminDashboard() {
       />
 
       <main className="mx-auto max-w-4xl p-4 space-y-6">
+        <WhatsappOfflineWarning onOpenSettings={() => navigate("/admin/settings")} />
         <StatsCards queue={queue} />
 
         <QueueList

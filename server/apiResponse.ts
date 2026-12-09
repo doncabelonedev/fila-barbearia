@@ -24,7 +24,8 @@ export function errorResponse(error: unknown, fallbackMessage: string): Response
   if (error instanceof WahaError) {
     // 401/403 do WAHA é problema na WAHA_API_KEY, não no PIN do barbeiro.
     if (error.status === 401 || error.status === 403) {
-      return json({ error: "WAHA recusou a chave de acesso (WAHA_API_KEY)." }, 502);
+      // 500 (não 502): o WAHA está no ar, o aviso de "WhatsApp fora do ar" não deve aparecer.
+      return json({ error: "WAHA recusou a chave de acesso (WAHA_API_KEY)." }, 500);
     }
     const status = error.status >= 400 && error.status < 600 ? error.status : 502;
     return json({ error: error.message }, status);

@@ -23,6 +23,7 @@ export type WahaSessionStatus =
 export interface WahaSession {
   name: string;
   status: WahaSessionStatus;
+  config?: Record<string, unknown> | null;
   me?: { id: string; pushName?: string | null } | null;
 }
 
@@ -61,11 +62,10 @@ function sessionPath() {
 }
 
 /**
- * Config enviada ao criar/reiniciar a sessão.
- * Sem WAHA_WEBHOOK_URL devolve null: a config atual da sessão no WAHA
- * não é tocada, para não apagar um webhook cadastrado direto no WAHA.
+ * Config usada só quando a sessão precisa ser CRIADA e não havia config anterior.
+ * Sem WAHA_WEBHOOK_URL devolve null (sessão criada sem webhook).
  */
-function buildSessionConfig() {
+function buildDefaultSessionConfig() {
   const { webhookUrl } = getConfig();
   if (!webhookUrl) return null;
 
@@ -94,6 +94,9 @@ async function wahaFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (error instanceof Error && error.name === "TimeoutError") {
       throw new WahaError("Tempo esgotado ao falar com o servidor WAHA.", 504);
     }
+    // A causa real (DNS, certificado, firewall...) fica só no log do servidor,
+    // para não expor detalhes da infraestrutura no navegador.
+    console.error("Falha ao conectar no WAHA:", error);
     throw new WahaError("Não foi possível conectar ao servidor WAHA.", 502);
   }
 
@@ -123,16 +126,26 @@ function isNotFound(error: unknown) {
   return error instanceof WahaError && error.status === 404;
 }
 
-/** Status da sessão. Sessão inexistente no WAHA aparece como STOPPED. */
-export async function getSession(): Promise<WahaSession> {
+/** Sessão como está no WAHA, ou null se ela não existe lá. */
+async function findSession(): Promise<WahaSession | null> {
   try {
     return await wahaFetch<WahaSession>(`/api/sessions/${sessionPath()}`);
   } catch (error) {
-    if (isNotFound(error)) {
-      return { name: getConfig().session, status: "STOPPED", me: null };
-    }
+    if (isNotFound(error)) return null;
     throw error;
   }
+}
+
+/** Status da sessão para a tela. Sessão inexistente no WAHA aparece como STOPPED. */
+export async function getSession(): Promise<WahaSession> {
+  const session = await findSession();
+  const { name, status, me } = session ?? {
+    name: getConfig().session,
+    status: "STOPPED" as const,
+    me: null,
+  };
+  // Só o necessário: a config (webhooks) não vai para o navegador.
+  return { name, status, me };
 }
 
 /** QR Code (base64) para parear. Só existe com a sessão em SCAN_QR_CODE. */
@@ -140,8 +153,9 @@ export function getQrCode(): Promise<WahaQrCode> {
   return wahaFetch<WahaQrCode>(`/api/${sessionPath()}/auth/qr?format=image`);
 }
 
-async function createSession(): Promise<WahaSession> {
-  const config = buildSessionConfig();
+async function createSession(
+  config: Record<string, unknown> | null,
+): Promise<WahaSession> {
   return wahaFetch<WahaSession>("/api/sessions", {
     method: "POST",
     body: JSON.stringify({
@@ -162,34 +176,32 @@ async function deleteSession(): Promise<void> {
 
 /**
  * Conecta (ou reconecta) a sessão. Serve para "Conectar" e "Reiniciar".
- * - sessão existe: atualiza a config (se houver) e reinicia;
- * - sessão não existe: cria já iniciada;
- * - sessão em FAILED: apaga e cria de novo.
+ * - sessão existe: só reinicia, sem mexer na config (webhooks etc. continuam iguais);
+ * - sessão não existe: cria já iniciada com a config padrão (WAHA_WEBHOOK_URL);
+ * - sessão em FAILED: apaga e recria com a MESMA config que tinha.
  * Depois disso o WAHA vai para SCAN_QR_CODE (ou WORKING, se já pareada).
  */
 export async function connectSession(): Promise<WahaSession> {
-  const config = buildSessionConfig();
-  try {
-    if (config) {
-      await wahaFetch(`/api/sessions/${sessionPath()}`, {
-        method: "PUT",
-        body: JSON.stringify({ config }),
-      });
+  const current = await findSession();
+
+  if (current && current.status !== "FAILED") {
+    try {
+      const session = await wahaFetch<WahaSession>(
+        `/api/sessions/${sessionPath()}/restart`,
+        { method: "POST" },
+      );
+      if (session?.status !== "FAILED") return session;
+    } catch (error) {
+      // 404/422 = sessão sumiu ou não aceita restart: recria do zero.
+      const canRecreate =
+        isNotFound(error) || (error instanceof WahaError && error.status === 422);
+      if (!canRecreate) throw error;
     }
-    const session = await wahaFetch<WahaSession>(
-      `/api/sessions/${sessionPath()}/restart`,
-      { method: "POST" },
-    );
-    if (session?.status !== "FAILED") return session;
-  } catch (error) {
-    // 422 = sessão em estado que não aceita restart: recria do zero.
-    const canRecreate =
-      isNotFound(error) || (error instanceof WahaError && error.status === 422);
-    if (!canRecreate) throw error;
   }
 
+  const config = current?.config ?? buildDefaultSessionConfig();
   await deleteSession();
-  return createSession();
+  return createSession(config);
 }
 
 /** Desloga o número do WhatsApp. Para usar outro número, conecte de novo. */

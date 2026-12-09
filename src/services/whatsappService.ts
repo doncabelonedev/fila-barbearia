@@ -24,6 +24,16 @@ export type WhatsappAction = "connect" | "logout";
 
 type QrCode = { mimetype: string; data: string };
 
+/** Erro de /api/whatsapp com o status HTTP, para a tela saber o tipo de falha. */
+export class WhatsappApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`/api/whatsapp${path}`, {
     ...init,
@@ -36,9 +46,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 401) {
-      throw new Error("Sessão expirada. Saia e entre de novo com o PIN.");
+      throw new WhatsappApiError("Sessão expirada. Saia e entre de novo com o PIN.", 401);
     }
-    throw new Error(body?.error || `Erro ${response.status} ao falar com o WhatsApp.`);
+    throw new WhatsappApiError(
+      body?.error || `Erro ${response.status} ao falar com o WhatsApp.`,
+      response.status,
+    );
   }
   return body as T;
 }
@@ -54,7 +67,7 @@ async function getQrCodeImage(): Promise<string> {
 }
 
 function runAction(action: WhatsappAction) {
-  return request<WhatsappSession>("", {
+  return request<{ ok: true }>("", {
     method: "POST",
     body: JSON.stringify({ action }),
   });

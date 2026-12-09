@@ -32,7 +32,9 @@ export async function POST(request: Request): Promise<Response> {
   if (!action) return json({ error: "Ação inválida." }, 400);
 
   try {
-    return json(await action());
+    await action();
+    // Só confirma: a resposta do WAHA traz a config (webhooks), que não vai ao navegador.
+    return json({ ok: true });
   } catch (error) {
     return errorResponse(error, "Erro inesperado ao executar ação no WAHA.");
   }

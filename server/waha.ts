@@ -11,7 +11,7 @@
 const TIMEOUT_MS = 15_000;
 
 /** Eventos que o WAHA envia para o n8n (agente de atendimento). */
-const WEBHOOK_EVENTS = ["message"];
+const WEBHOOK_EVENTS = ["message", "message.any"];
 
 export type WahaSessionStatus =
   | "STOPPED"

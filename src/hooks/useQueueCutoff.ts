@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { addMinutes } from "date-fns";
 import { fetchQueueTailWaitMinutes } from "./useQueue";
-import {
-  fitsBeforeClosing,
-  peopleThatFitBeforeClosing,
-} from "../lib/schedule";
+import { startsBeforeClosing } from "../lib/schedule";
 
 /** Mesma cadencia do polling anterior da home — nao aumenta o numero de requisicoes. */
 const REFRESH_INTERVAL_MS = 20000;
@@ -12,7 +9,7 @@ const REFRESH_INTERVAL_MS = 20000;
 /**
  * Decide se ainda da tempo de atender um novo cliente antes do fechamento.
  *
- * O hook e o unico dono do polling da fila; a tela so consome `canFit`.
+ * O hook e o unico dono do polling da fila; a tela so consome `canJoin`.
  *
  * @param closeTime `close_time` do dia vindo de `useShopStatus`
  * @param enabled   `false` desliga o corte (pausa para almoco e pre-abertura)
@@ -48,29 +45,16 @@ export function useQueueCutoff(closeTime: string | null, enabled: boolean) {
   }, [refresh]);
 
   /**
-   * O atendimento cabe antes do fechamento?
+   * O novo cliente ainda comeca a ser atendido ate o fechamento?
    *
-   * @param serviceMinutes duracao do que o cliente pretende fazer
-   * @param tail           fim da fila a considerar; por padrao o ultimo valor
-   *                       carregado, mas o submit passa um recem-buscado
+   * @param tail fim da fila a considerar; por padrao o ultimo valor
+   *             carregado, mas o submit passa um recem-buscado
    */
-  const canFit = useCallback(
-    (serviceMinutes: number, tail: Date | null = queueTailAt) =>
-      !enabled || fitsBeforeClosing(tail, closeTime, serviceMinutes),
+  const canJoin = useCallback(
+    (tail: Date | null = queueTailAt) =>
+      !enabled || startsBeforeClosing(tail, closeTime),
     [enabled, closeTime, queueTailAt],
   );
 
-  /**
-   * Quantas pessoas ainda cabem hoje, limitado a `max`.
-   * Com o corte desligado, devolve `max`.
-   */
-  const peopleThatFit = useCallback(
-    (serviceMinutes: number, max: number) =>
-      enabled
-        ? peopleThatFitBeforeClosing(queueTailAt, closeTime, serviceMinutes, max)
-        : max,
-    [enabled, closeTime, queueTailAt],
-  );
-
-  return { queueTailAt, loading, refresh, canFit, peopleThatFit };
+  return { queueTailAt, loading, refresh, canJoin };
 }

@@ -9,6 +9,7 @@ Fila digital para uma barbearia com apenas 1 barbeiro.
 - A coluna `position` pode ter buracos. Quem renumera para 1..N é a aplicacao, em `src/lib/queuePositions.ts`, depois de TODA mudanca de status.
 - Pessoas na frente = posicao - 1. Inclui quem esta em atendimento.
 - Convidado (`parent_queue_id`) e cliente sem telefone (telefone `manual_%`) ocupam cadeira: contam na posicao e no ETA (horario estimado de atendimento), mas nao recebem mensagem. Regra em `src/lib/queueNotificationRules.ts`.
+- Corte de fechamento: o cliente entra se o inicio estimado do atendimento (fim da fila atual) for ate `close_time`, inclusive. O servico pode terminar depois do fechamento; duracao dos servicos e tamanho do grupo nao bloqueiam (basta o grupo comecar a tempo). Desligado no almoco e na pre-abertura. Regra em `src/lib/schedule.ts` (`startsBeforeClosing`).
 - ETA sempre arredondado para o multiplo de 5 min mais proximo. Site e n8n usam a mesma regra, senao divergem.
 - Notificacao de mudanca de posicao sai no ENCERRAMENTO do atendimento. Iniciar com a cadeira vazia nao move ninguem. So dispara com o painel do barbeiro aberto.
 - Nao existe mais aviso de atraso para o cliente. O n8n (a cada 5 min) so recalcula o atendimento estourado e avisa o barbeiro.

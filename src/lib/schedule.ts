@@ -66,37 +66,21 @@ export function minutesUntilClosing(
 }
 
 /**
- * Regra de corte da fila: o atendimento termina antes do fechamento?
+ * Regra de corte da fila: o novo cliente comeca a ser atendido ate o fechamento?
  *
- * @param serviceMinutes duracao do que o novo cliente pretende fazer
- * @returns `true` quando o atendimento cabe ate o horario de fechamento
+ * Vale o horario de INICIO, nao o de termino: o servico pode passar do
+ * fechamento, desde que comece ate `close_time` (inclusive). A duracao dos
+ * servicos e o tamanho do grupo nao entram na conta — basta o grupo comecar
+ * a tempo.
+ *
+ * @returns `true` quando o fim da fila atual cai ate o horario de fechamento
  */
-export function fitsBeforeClosing(
+export function startsBeforeClosing(
   queueTailAt: Date | null,
   closeTime: string | null,
-  serviceMinutes: number,
 ): boolean {
   const available = minutesUntilClosing(queueTailAt, closeTime);
-  return available === null || serviceMinutes <= available;
-}
-
-/**
- * Quantas pessoas de `serviceMinutes` ainda cabem antes do fechamento.
- *
- * @param max teto de pessoas permitido por entrada na fila
- */
-export function peopleThatFitBeforeClosing(
-  queueTailAt: Date | null,
-  closeTime: string | null,
-  serviceMinutes: number,
-  max: number,
-): number {
-  const available = minutesUntilClosing(queueTailAt, closeTime);
-  if (available === null) return max;
-  // A guarda de `serviceMinutes` evita que a divisao devolva Infinity.
-  if (available <= 0 || serviceMinutes <= 0) return 0;
-
-  return Math.min(max, Math.floor(available / serviceMinutes));
+  return available === null || available >= 0;
 }
 
 /** Horario em que o novo cliente comecaria a ser atendido, pronto para exibicao. */

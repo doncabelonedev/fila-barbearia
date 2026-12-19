@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { motion } from "motion/react";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useQueueCount, useShopStatus } from "../hooks/useQueue";
@@ -44,6 +44,7 @@ import {
 
 /** Teto de pessoas por entrada na fila. */
 const MAX_PEOPLE = 5;
+const PEOPLE_OPTIONS = Array.from({ length: MAX_PEOPLE }, (_, i) => i + 1);
 
 function generateCode(): string {
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -110,35 +111,11 @@ export default function Home() {
     queueTailAt,
     loading: cutoffLoading,
     refresh: refreshCutoff,
-    canFit,
-    peopleThatFit,
+    canJoin,
   } = useQueueCutoff(closeTime, cutoffEnabled);
 
-  /**
-   * Duracao de quem entra na fila sem mexer em nada.
-   * E a referencia do corte: usar o servico mais curto do catalogo faria a tela
-   * liberar o formulario para alguem que seria recusado no submit.
-   */
-  const defaultServiceMinutes = useMemo(
-    () =>
-      calculatePersonDuration([DEFAULT_SERVICE_ID], activeServices) ||
-      DEFAULT_SERVICE_MINUTES,
-    [activeServices],
-  );
-
-  /** Quantas pessoas ainda cabem hoje com o servico padrao. */
-  const availablePeople = peopleThatFit(defaultServiceMinutes, MAX_PEOPLE);
-
-  const peopleOptions = useMemo(
-    // availablePeople so e 0 quando `isQueueFull` ja esconde o formulario.
-    () => Array.from({ length: Math.max(1, availablePeople) }, (_, i) => i + 1),
-    [availablePeople],
-  );
-
-  // A fila pode crescer com o formulario aberto: nunca deixar a selecao acima do limite.
-  useEffect(() => {
-    setNumberOfPeople((current) => Math.min(current, peopleOptions.length));
-  }, [peopleOptions.length]);
+  const closingTimeLabel = closeTime?.slice(0, 5);
+  const queueFullMessage = `A fila encheu. Não dá mais tempo de entrar antes do fechamento (${closingTimeLabel}).`;
 
   useEffect(() => {
     if (statusLoading) return;
@@ -177,12 +154,8 @@ export default function Home() {
       toast.error("Por favor, insira seu nome");
       return;
     }
-    if (!canFit(numberOfPeople * defaultServiceMinutes)) {
-      toast.error(
-        `A fila encheu. Agora só dá tempo para ${availablePeople} ${
-          availablePeople === 1 ? "pessoa" : "pessoas"
-        } antes do fechamento (${closeTime?.slice(0, 5)}).`,
-      );
+    if (!canJoin()) {
+      toast.error(queueFullMessage);
       return;
     }
     const initial: ServiceId[][] = Array.from({ length: numberOfPeople }, () => [
@@ -221,20 +194,10 @@ export default function Home() {
     const fullPhone = `${ddd}${phone}`;
 
     try {
-      const totalDuration = servicesPerPerson.reduce(
-        (total, services) =>
-          total +
-          (calculatePersonDuration(services, activeServices) ||
-            DEFAULT_SERVICE_MINUTES),
-        0,
-      );
-
       // A fila pode ter enchido enquanto o cliente escolhia os servicos.
       const freshTail = await refreshCutoff();
-      if (!canFit(totalDuration, freshTail)) {
-        toast.error(
-          `Os serviços escolhidos passariam do nosso horário de fechamento (${closeTime?.slice(0, 5)}). Reduza os serviços ou o número de pessoas.`,
-        );
+      if (!canJoin(freshTail)) {
+        toast.error(queueFullMessage);
         return;
       }
 
@@ -381,7 +344,7 @@ export default function Home() {
   };
 
   const estimatedTimeStr = cutoffEnabled ? formatQueueTail(queueTailAt) : "";
-  const isQueueFull = !canFit(defaultServiceMinutes);
+  const isQueueFull = !canJoin();
 
   const preQueueInfo = (() => {
     if (!openTime || !preOpeningMinutes) return null;
@@ -467,9 +430,7 @@ export default function Home() {
           <div className="rounded-2xl bg-amber-900/20 p-6 text-amber-400 shadow-sm border border-amber-900/30">
             <p className="font-medium">Não dá mais tempo hoje.</p>
             <p className="mt-1 text-sm opacity-90">
-              A fila atual já ocupa todo o tempo até o nosso horário de
-              fechamento ({closeTime?.slice(0, 5)}). Por favor, tente novamente
-              outro dia.
+              {`A fila atual já vai até depois do nosso horário de fechamento (${closingTimeLabel}). Por favor, tente novamente outro dia.`}
             </p>
           </div>
         ) : (
@@ -505,7 +466,7 @@ export default function Home() {
                       }
                       className="h-14 w-full appearance-none rounded-xl border border-neutral-800 bg-neutral-900 px-4 text-lg text-white shadow-sm transition-all focus:border-emerald-500 focus:ring-4 focus:ring-emerald-900/30 outline-none"
                     >
-                      {peopleOptions.map((n) => (
+                      {PEOPLE_OPTIONS.map((n) => (
                         <option key={n} value={n}>
                           {n} {n === 1 ? "pessoa" : "pessoas"}
                         </option>
@@ -517,13 +478,6 @@ export default function Home() {
                       </svg>
                     </div>
                   </div>
-                  {cutoffEnabled && closeTime && availablePeople < MAX_PEOPLE && (
-                    <p className="mt-2 text-sm text-amber-400">
-                      Hoje ainda dá tempo para {availablePeople}{" "}
-                      {availablePeople === 1 ? "pessoa" : "pessoas"} antes do
-                      fechamento ({closeTime.slice(0, 5)}).
-                    </p>
-                  )}
                 </div>
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-neutral-300">

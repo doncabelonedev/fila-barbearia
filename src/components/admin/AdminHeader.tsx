@@ -11,6 +11,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import SeasonalAccessory from "../seasonal/SeasonalAccessory";
 
 interface AdminHeaderProps {
   shopName: string;
@@ -61,22 +62,24 @@ export default function AdminHeader({
     <header className="sticky top-0 z-10 border-b border-neutral-800 bg-neutral-900/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-4xl items-center justify-between p-4">
         <div className="flex items-center space-x-2">
-          <div
-            className={`overflow-hidden transition-all ${
-              logoUrl ? "h-8 w-8 rounded-lg" : "rounded-lg bg-emerald-600 p-1.5"
-            }`}
-          >
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={shopName}
-                className="h-full w-full object-contain"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <Scissors className="h-5 w-5 text-white" />
-            )}
-          </div>
+          <SeasonalAccessory size="sm">
+            <div
+              className={`overflow-hidden transition-all ${
+                logoUrl ? "h-8 w-8 rounded-lg" : "rounded-lg bg-emerald-600 p-1.5"
+              }`}
+            >
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={shopName}
+                  className="h-full w-full object-contain"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <Scissors className="h-5 w-5 text-white" />
+              )}
+            </div>
+          </SeasonalAccessory>
           <h1 className="text-xl font-bold text-white">Painel Admin</h1>
         </div>
         <div className="flex items-center space-x-2">

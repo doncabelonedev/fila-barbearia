@@ -8,6 +8,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import SeasonalAccessory from "../components/seasonal/SeasonalAccessory";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -213,169 +214,171 @@ export default function QueueStatus() {
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md space-y-6"
       >
-        <div className="relative p-1 overflow-hidden rounded-[2.25rem] shadow-2xl shadow-emerald-500/10">
-          {/* Border Beam Animation */}
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-            style={{
-              background:
-                "conic-gradient(from 0deg, transparent 0 340deg, #10b981 360deg)",
-            }}
-            className="absolute inset-[-200%] z-0"
-          />
+        <SeasonalAccessory corner="left" className="w-full">
+          <div className="relative p-1 overflow-hidden rounded-[2.25rem] shadow-2xl shadow-emerald-500/10">
+            {/* Border Beam Animation */}
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+              style={{
+                background:
+                  "conic-gradient(from 0deg, transparent 0 340deg, #10b981 360deg)",
+              }}
+              className="absolute inset-[-200%] z-0"
+            />
 
-          <div className="relative z-10 overflow-hidden rounded-[2rem] bg-neutral-900">
-            <div className="bg-black p-4 text-center text-white relative">
-              <div className="absolute top-4 right-4 flex items-center space-x-2">
-                <motion.div
-                  animate={{ opacity: [1, 0.5, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="h-[5px] w-[5px] rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"
-                />
-                <span className="text-[9px] font-bold uppercase tracking-widest text-red-500">
-                  Ao Vivo
-                </span>
+            <div className="relative z-10 overflow-hidden rounded-[2rem] bg-neutral-900">
+              <div className="bg-black p-4 text-center text-white relative">
+                <div className="absolute top-4 right-4 flex items-center space-x-2">
+                  <motion.div
+                    animate={{ opacity: [1, 0.5, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                    className="h-[5px] w-[5px] rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"
+                  />
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-red-500">
+                    Ao Vivo
+                  </span>
+                </div>
+                <p className="text-sm font-medium uppercase tracking-widest opacity-60">
+                  Seu Código na Fila
+                </p>
+                <h2 className="mt-2 text-3xl font-black tracking-tighter">
+                  {queueItem?.code}
+                </h2>
               </div>
-              <p className="text-sm font-medium uppercase tracking-widest opacity-60">
-                Seu Código na Fila
-              </p>
-              <h2 className="mt-2 text-3xl font-black tracking-tighter">
-                {queueItem?.code}
-              </h2>
-            </div>
-            {}
-            <div className="p-8 space-y-5">
-              {isLunchPaused && (
-                <div className="flex items-start space-x-3 rounded-2xl bg-amber-900/20 p-4 text-amber-400 border border-amber-900/30">
-                  <UtensilsCrossed className="h-5 w-5 shrink-0 text-amber-500 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-sm">Pausa para almoço</p>
-                    <p className="text-sm opacity-90 mt-1">
-                      Estamos em pausa para o almoço. Assim que retornarmos, seu
-                      horário estimado será atualizado.
-                    </p>
+              {}
+              <div className="p-8 space-y-5">
+                {isLunchPaused && (
+                  <div className="flex items-start space-x-3 rounded-2xl bg-amber-900/20 p-4 text-amber-400 border border-amber-900/30">
+                    <UtensilsCrossed className="h-5 w-5 shrink-0 text-amber-500 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-sm">Pausa para almoço</p>
+                      <p className="text-sm opacity-90 mt-1">
+                        Estamos em pausa para o almoço. Assim que retornarmos, seu
+                        horário estimado será atualizado.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
-              {isPreOpening && (
-                <div className="flex items-start space-x-3 rounded-2xl bg-blue-900/20 p-4 text-blue-400 border border-blue-900/30">
-                  <Clock className="h-5 w-5 shrink-0 text-blue-400 mt-0.5" />
-                  <div>
-                    <p className="font-bold text-sm">Barbeiro a caminho</p>
-                    <p className="text-sm opacity-90 mt-1">
-                      O horário estimado aparecerá assim que os atendimentos
-                      começarem.
-                    </p>
+                )}
+                {isPreOpening && (
+                  <div className="flex items-start space-x-3 rounded-2xl bg-blue-900/20 p-4 text-blue-400 border border-blue-900/30">
+                    <Clock className="h-5 w-5 shrink-0 text-blue-400 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-sm">Barbeiro a caminho</p>
+                      <p className="text-sm opacity-90 mt-1">
+                        O horário estimado aparecerá assim que os atendimentos
+                        começarem.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
-              <div
-                className={`grid ${peopleAhead > 0 && !isLunchPaused && !isPreOpening ? "grid-cols-2" : "grid-cols-1"} gap-4`}
-              >
-                <div className="rounded-2xl bg-neutral-800 p-2 text-center border border-neutral-700">
-                  <Users className="mx-auto mb-2 h-6 w-6 text-emerald-500" />
-                  <p className="text-xs font-semibold uppercase text-neutral-500">
-                    Posição
-                  </p>
-                  <p className="text-xl font-bold text-white mt-2">
-                    {position}
-                  </p>
-                </div>
-                {peopleAhead > 0 && !isLunchPaused && !isPreOpening && (
-                  <div className="rounded-2xl bg-neutral-800 p-4 text-center border border-neutral-700">
-                    <Clock className="mx-auto mb-2 h-6 w-6 text-emerald-500" />
+                )}
+                <div
+                  className={`grid ${peopleAhead > 0 && !isLunchPaused && !isPreOpening ? "grid-cols-2" : "grid-cols-1"} gap-4`}
+                >
+                  <div className="rounded-2xl bg-neutral-800 p-2 text-center border border-neutral-700">
+                    <Users className="mx-auto mb-2 h-6 w-6 text-emerald-500" />
                     <p className="text-xs font-semibold uppercase text-neutral-500">
-                      Horário Estimado
+                      Posição
                     </p>
                     <p className="text-xl font-bold text-white mt-2">
-                      {isPreOpening ? "Em breve" : estimatedTimeStr}
+                      {position}
                     </p>
                   </div>
-                )}
-              </div>
-
-              <AnimatePresence>
-                {position !== null &&
-                  position <= 3 &&
-                  !isLunchPaused &&
-                  !isPreOpening && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      className="flex items-start space-x-3 rounded-2xl bg-amber-900/20 p-4 text-amber-400 border border-amber-900/30"
-                    >
-                      <AlertTriangle className="h-6 w-6 shrink-0 text-amber-500" />
-                      <div>
-                        <p className="font-bold">
-                          {position <= 2 && "Você é o proximo!"}
-                          {position == 3 && "Sua vez está se aproximando!"}
-                        </p>
-                        <p className="text-sm opacity-90">
-                          {position <= 2 &&
-                            "Venha imediatamente para a barbearia"}
-                          {position == 3 &&
-                            "Para não perder sua vez, já venha para a barbearia."}
-                        </p>
-                      </div>
-                    </motion.div>
+                  {peopleAhead > 0 && !isLunchPaused && !isPreOpening && (
+                    <div className="rounded-2xl bg-neutral-800 p-4 text-center border border-neutral-700">
+                      <Clock className="mx-auto mb-2 h-6 w-6 text-emerald-500" />
+                      <p className="text-xs font-semibold uppercase text-neutral-500">
+                        Horário Estimado
+                      </p>
+                      <p className="text-xl font-bold text-white mt-2">
+                        {isPreOpening ? "Em breve" : estimatedTimeStr}
+                      </p>
+                    </div>
                   )}
-              </AnimatePresence>
+                </div>
 
-              <div className="space-y-4 pt-4">
-                <a
-                  href="https://www.instagram.com/doncabellone?igsh=MWMzNmxwOHFhNmRyYg=="
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className=" flex items-center justify-center rounded-2xl px-6 py-4 font-semibold text-white bg-linear-to-r from-[#feda75] via-[#fa7e1e] via-[#d62976] to-[#962fbf] shadow-md transition-all duration-300 ease-in-out hover:brightness-110 hover:shadow-lg active:scale-95"
-                >
-                  <FaInstagram className="mr-2 h-5 w-5" />
-                  Siga-nos no Instagram
-                </a>
+                <AnimatePresence>
+                  {position !== null &&
+                    position <= 3 &&
+                    !isLunchPaused &&
+                    !isPreOpening && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        className="flex items-start space-x-3 rounded-2xl bg-amber-900/20 p-4 text-amber-400 border border-amber-900/30"
+                      >
+                        <AlertTriangle className="h-6 w-6 shrink-0 text-amber-500" />
+                        <div>
+                          <p className="font-bold">
+                            {position <= 2 && "Você é o proximo!"}
+                            {position == 3 && "Sua vez está se aproximando!"}
+                          </p>
+                          <p className="text-sm opacity-90">
+                            {position <= 2 &&
+                              "Venha imediatamente para a barbearia"}
+                            {position == 3 &&
+                              "Para não perder sua vez, já venha para a barbearia."}
+                          </p>
+                        </div>
+                      </motion.div>
+                    )}
+                </AnimatePresence>
 
-                {whatsappNumber && (
+                <div className="space-y-4 pt-4">
                   <a
-                    href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}`}
+                    href="https://www.instagram.com/doncabellone?igsh=MWMzNmxwOHFhNmRyYg=="
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex w-full items-center justify-center rounded-2xl bg-emerald-500 p-4 font-bold text-white shadow-none transition-all hover:bg-emerald-600 active:scale-95"
+                    className=" flex items-center justify-center rounded-2xl px-6 py-4 font-semibold text-white bg-linear-to-r from-[#feda75] via-[#fa7e1e] via-[#d62976] to-[#962fbf] shadow-md transition-all duration-300 ease-in-out hover:brightness-110 hover:shadow-lg active:scale-95"
                   >
-                    <MessageCircle className="mr-2 h-5 w-5" />
-                    Dúvidas? Chame no WhatsApp
+                    <FaInstagram className="mr-2 h-5 w-5" />
+                    Siga-nos no Instagram
                   </a>
-                )}
 
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-neutral-400">Status</span>
+                  {whatsappNumber && (
+                    <a
+                      href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-full items-center justify-center rounded-2xl bg-emerald-500 p-4 font-bold text-white shadow-none transition-all hover:bg-emerald-600 active:scale-95"
+                    >
+                      <MessageCircle className="mr-2 h-5 w-5" />
+                      Dúvidas? Chame no WhatsApp
+                    </a>
+                  )}
 
-                  <span
-                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize
-                                ${
-                                  peopleAhead <= 1
-                                    ? "bg-yellow-900/30 text-yellow-400"
-                                    : "bg-emerald-900/30 text-emerald-400"
-                                }`}
-                  >
-                    {queueItem?.status === "waiting"
-                      ? peopleAhead <= 1
-                        ? "Chamado em breve"
-                        : "Aguardando"
-                      : queueItem?.status === "serving"
-                        ? "Em atendimento"
-                        : queueItem?.status}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-neutral-400">Cliente</span>
-                  <span className="font-semibold text-white">
-                    {queueItem?.customer?.name}
-                  </span>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-neutral-400">Status</span>
+
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize
+                                  ${
+                                    peopleAhead <= 1
+                                      ? "bg-yellow-900/30 text-yellow-400"
+                                      : "bg-emerald-900/30 text-emerald-400"
+                                  }`}
+                    >
+                      {queueItem?.status === "waiting"
+                        ? peopleAhead <= 1
+                          ? "Chamado em breve"
+                          : "Aguardando"
+                        : queueItem?.status === "serving"
+                          ? "Em atendimento"
+                          : queueItem?.status}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-neutral-400">Cliente</span>
+                    <span className="font-semibold text-white">
+                      {queueItem?.customer?.name}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </SeasonalAccessory>
         <div className="mx-2">
           <button
             onClick={() => setShowLeaveConfirm(true)}

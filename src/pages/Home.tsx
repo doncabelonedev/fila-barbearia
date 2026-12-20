@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { motion } from "motion/react";
+import SeasonalAccessory from "../components/seasonal/SeasonalAccessory";
 import React, { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -385,24 +386,26 @@ export default function Home() {
         className="w-full max-w-md space-y-8 text-center"
       >
         <div className="flex flex-col items-center space-y-2">
-          <div
-            className={`overflow-hidden transition-all duration-500 ${
-              logoUrl
-                ? "h-32 w-32 rounded-3xl"
-                : "rounded-2xl bg-emerald-600 p-4 shadow-none"
-            }`}
-          >
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={shopName}
-                className="h-full w-full object-contain"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <Scissors className="h-10 w-10 text-white" />
-            )}
-          </div>
+          <SeasonalAccessory size={logoUrl ? "lg" : "md"}>
+            <div
+              className={`overflow-hidden transition-all duration-500 ${
+                logoUrl
+                  ? "h-32 w-32 rounded-3xl"
+                  : "rounded-2xl bg-emerald-600 p-4 shadow-none"
+              }`}
+            >
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={shopName}
+                  className="h-full w-full object-contain"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <Scissors className="h-10 w-10 text-white" />
+              )}
+            </div>
+          </SeasonalAccessory>
           <h1 className="text-4xl font-bold tracking-tight text-white">
             {shopName}
           </h1>

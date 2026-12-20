@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase, QueueItem } from "../lib/supabase";
 import { Scissors, Loader2, CheckCircle2 } from "lucide-react";
 import { motion } from "motion/react";
+import SeasonalAccessory from "../components/seasonal/SeasonalAccessory";
 import toast from "react-hot-toast";
 
 import { useShopSettings } from "../hooks/useShopSettings";
@@ -108,24 +109,26 @@ export default function InService() {
         className="w-full max-w-md text-center space-y-8"
       >
         <div className="flex flex-col items-center space-y-4">
-          <div
-            className={`overflow-hidden transition-all duration-500 ${
-              logoUrl
-                ? "h-32 w-32 rounded-3xl"
-                : "rounded-full bg-emerald-900/30 p-6"
-            }`}
-          >
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={shopName}
-                className="h-full w-full object-contain animate-pulse"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <Scissors className="h-12 w-12 text-emerald-500 animate-pulse" />
-            )}
-          </div>
+          <SeasonalAccessory>
+            <div
+              className={`overflow-hidden transition-all duration-500 ${
+                logoUrl
+                  ? "h-32 w-32 rounded-3xl"
+                  : "rounded-full bg-emerald-900/30 p-6"
+              }`}
+            >
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={shopName}
+                  className="h-full w-full object-contain animate-pulse"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <Scissors className="h-12 w-12 text-emerald-500 animate-pulse" />
+              )}
+            </div>
+          </SeasonalAccessory>
           <h1 className="text-3xl font-black text-white tracking-tight">
             Você está em atendimento!
           </h1>

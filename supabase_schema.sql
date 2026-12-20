@@ -86,6 +86,9 @@ create table IF NOT EXISTS public.shop_settings (
   is_lunch_paused boolean not null default false,
   is_pre_opening boolean not null default false,
   pre_opening_minutes smallint not null default 0,
+  -- Temas sazonais (V06). Calendário em src/lib/seasonalTheme.ts.
+  christmas_theme_enabled boolean not null default true,
+  new_year_theme_enabled boolean not null default true,
   constraint shop_settings_pkey primary key (id),
   constraint shop_settings_manual_status_check check (
     (

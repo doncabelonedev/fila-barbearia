@@ -7,6 +7,7 @@ import {
   Plus,
   Save,
   Scissors,
+  Sparkles,
   Store,
   Trash2,
   Upload,
@@ -18,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import AgentPromptSettings from "../components/AgentPromptSettings";
 import WhatsappConnectionSettings from "../components/WhatsappConnectionSettings";
 import { WEEKDAYS } from "../constants/constants";
+import { SEASON_PERIOD_LABELS } from "../lib/seasonalTheme";
 import {
   BarberService,
   Schedule,
@@ -41,6 +43,8 @@ export default function AdminSettings() {
   const [campaignWebhookUrl, setCampaignWebhookUrl] = useState("");
   const [trackingUrlBase, setTrackingUrlBase] = useState("");
   const [baseQueueTime, setBaseQueueTime] = useState(30);
+  const [christmasThemeEnabled, setChristmasThemeEnabled] = useState(true);
+  const [newYearThemeEnabled, setNewYearThemeEnabled] = useState(true);
   const [isTestingWebhook, setIsTestingWebhook] = useState(false);
   const [webhookTestResult, setWebhookTestResult] = useState<{
     success: boolean;
@@ -82,7 +86,7 @@ export default function AdminSettings() {
       const { data: settings } = await supabase
         .from("shop_settings")
         .select(
-          "whatsapp_number, shop_name, logo_url, webhook_url, campaign_webhook_url, tracking_url_base, base_queue_time",
+          "whatsapp_number, shop_name, logo_url, webhook_url, campaign_webhook_url, tracking_url_base, base_queue_time, christmas_theme_enabled, new_year_theme_enabled",
         )
         .limit(1)
         .maybeSingle();
@@ -111,6 +115,10 @@ export default function AdminSettings() {
       if (settings?.base_queue_time != null) {
         setBaseQueueTime(settings.base_queue_time);
       }
+      if (settings) {
+        setChristmasThemeEnabled(settings.christmas_theme_enabled ?? true);
+        setNewYearThemeEnabled(settings.new_year_theme_enabled ?? true);
+      }
 
       setLoading(false);
     }
@@ -135,6 +143,17 @@ export default function AdminSettings() {
       }
 
       // Save settings
+      const settingsPayload = {
+        whatsapp_number: whatsappNumber,
+        shop_name: shopName,
+        logo_url: logoUrl || null,
+        webhook_url: webhookUrl || null,
+        campaign_webhook_url: campaignWebhookUrl || null,
+        tracking_url_base: trackingUrlBase || null,
+        base_queue_time: baseQueueTime,
+        christmas_theme_enabled: christmasThemeEnabled,
+        new_year_theme_enabled: newYearThemeEnabled,
+      };
       const { data: current } = await supabase
         .from("shop_settings")
         .select("id")
@@ -143,29 +162,12 @@ export default function AdminSettings() {
       if (current) {
         await supabase
           .from("shop_settings")
-          .update({
-            whatsapp_number: whatsappNumber,
-            shop_name: shopName,
-            logo_url: logoUrl || null,
-            webhook_url: webhookUrl || null,
-            campaign_webhook_url: campaignWebhookUrl || null,
-            tracking_url_base: trackingUrlBase || null,
-            base_queue_time: baseQueueTime,
-          })
+          .update(settingsPayload)
           .eq("id", current.id);
       } else {
-        await supabase.from("shop_settings").insert([
-          {
-            manual_status: "auto",
-            whatsapp_number: whatsappNumber,
-            shop_name: shopName,
-            logo_url: logoUrl || null,
-            webhook_url: webhookUrl || null,
-            campaign_webhook_url: campaignWebhookUrl || null,
-            tracking_url_base: trackingUrlBase || null,
-            base_queue_time: baseQueueTime,
-          },
-        ]);
+        await supabase
+          .from("shop_settings")
+          .insert([{ manual_status: "auto", ...settingsPayload }]);
       }
 
       const id = toast.success("Configurações salvas com sucesso!");
@@ -568,6 +570,32 @@ export default function AdminSettings() {
                 )}
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center space-x-2">
+            <Sparkles className="h-6 w-6 text-emerald-600" />
+            <h2 className="text-xl font-bold text-white">Temas de Fim de Ano</h2>
+          </div>
+          <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
+            <SeasonalThemeToggle
+              title="Natal"
+              description={`Neve e gorro natalino, de ${SEASON_PERIOD_LABELS.christmas}.`}
+              checked={christmasThemeEnabled}
+              onChange={setChristmasThemeEnabled}
+            />
+            <SeasonalThemeToggle
+              title="Ano Novo"
+              description={`Fogos e champanhe, de ${SEASON_PERIOD_LABELS.newYear}.`}
+              checked={newYearThemeEnabled}
+              onChange={setNewYearThemeEnabled}
+            />
+            <p className="text-xs text-neutral-500">
+              Aparece na entrada da fila, no acompanhamento e no painel. Para
+              ver antes do período, abra o site com <code>?tema=natal</code> ou{" "}
+              <code>?tema=ano-novo</code> no fim do endereço.
+            </p>
           </div>
         </section>
 
@@ -1050,5 +1078,32 @@ export default function AdminSettings() {
         <AgentPromptSettings />
       </main>
     </div>
+  );
+}
+
+function SeasonalThemeToggle({
+  title,
+  description,
+  checked,
+  onChange,
+}: {
+  title: string;
+  description: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-4">
+      <div>
+        <p className="text-sm font-bold text-neutral-300">{title}</p>
+        <p className="text-xs text-neutral-500">{description}</p>
+      </div>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="h-5 w-5 shrink-0 rounded border-neutral-700 text-emerald-600 focus:ring-emerald-500 bg-neutral-800"
+      />
+    </label>
   );
 }

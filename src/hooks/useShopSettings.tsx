@@ -19,6 +19,8 @@ interface ShopSettingsContextType {
   isLunchPaused: boolean;
   isPreOpening: boolean;
   whatsappNumber: string | null;
+  christmasThemeEnabled: boolean;
+  newYearThemeEnabled: boolean;
   loading: boolean;
   setTheme: (theme: "light" | "dark") => void;
 }
@@ -26,6 +28,40 @@ interface ShopSettingsContextType {
 const ShopSettingsContext = createContext<ShopSettingsContextType | undefined>(
   undefined,
 );
+
+const SETTINGS_COLUMNS =
+  "theme, shop_name, logo_url, whatsapp_number, webhook_url, campaign_webhook_url, tracking_url_base, base_queue_time, is_lunch_paused, is_pre_opening, christmas_theme_enabled, new_year_theme_enabled";
+
+/**
+ * Converte a linha de `shop_settings` no estado do contexto e guarda no
+ * localStorage o que precisa aparecer antes do banco responder.
+ * Usado tanto na carga inicial quanto no realtime.
+ */
+function mapSettingsRow(row: any) {
+  const theme: "light" | "dark" = row.theme || "dark";
+  const shopName: string = row.shop_name || "BarberQueue";
+  const logoUrl: string | null = row.logo_url;
+
+  localStorage.setItem("barber_theme", theme);
+  localStorage.setItem("barber_shop_name", shopName);
+  if (logoUrl) localStorage.setItem("barber_logo_url", logoUrl);
+
+  return {
+    theme,
+    shopName,
+    logoUrl,
+    webhookUrl: row.webhook_url,
+    campaignWebhookUrl: row.campaign_webhook_url,
+    trackingUrlBase: row.tracking_url_base,
+    baseQueueTime: row.base_queue_time,
+    isLunchPaused: row.is_lunch_paused ?? false,
+    isPreOpening: row.is_pre_opening ?? false,
+    whatsappNumber: row.whatsapp_number,
+    christmasThemeEnabled: row.christmas_theme_enabled ?? true,
+    newYearThemeEnabled: row.new_year_theme_enabled ?? true,
+    loading: false,
+  };
+}
 
 export function useShopSettingsHook() {
   const getInitialTheme = () => {
@@ -63,6 +99,8 @@ export function useShopSettingsHook() {
     isLunchPaused: false,
     isPreOpening: false,
     whatsappNumber: null as string | null,
+    christmasThemeEnabled: true,
+    newYearThemeEnabled: true,
     loading: true,
   });
 
@@ -75,34 +113,11 @@ export function useShopSettingsHook() {
     async function fetchSettings() {
       const { data } = await supabase
         .from("shop_settings")
-        .select(
-          "theme, shop_name, logo_url, whatsapp_number, webhook_url, campaign_webhook_url, tracking_url_base, base_queue_time, is_lunch_paused, is_pre_opening",
-        )
+        .select(SETTINGS_COLUMNS)
         .limit(1)
         .maybeSingle();
       if (data) {
-        const fetchedTheme = data.theme || "dark";
-        const fetchedShopName = data.shop_name || "BarberQueue";
-        const fetchedLogoUrl = data.logo_url;
-
-        localStorage.setItem("barber_theme", fetchedTheme);
-        localStorage.setItem("barber_shop_name", fetchedShopName);
-        if (fetchedLogoUrl)
-          localStorage.setItem("barber_logo_url", fetchedLogoUrl);
-
-        setSettings({
-          theme: fetchedTheme,
-          shopName: fetchedShopName,
-          logoUrl: fetchedLogoUrl,
-          webhookUrl: data.webhook_url,
-          campaignWebhookUrl: data.campaign_webhook_url,
-          trackingUrlBase: data.tracking_url_base,
-          baseQueueTime: data.base_queue_time,
-          isLunchPaused: data.is_lunch_paused ?? false,
-          isPreOpening: data.is_pre_opening ?? false,
-          whatsappNumber: data.whatsapp_number,
-          loading: false,
-        });
+        setSettings(mapSettingsRow(data));
       } else {
         setSettings((prev) => ({ ...prev, loading: false }));
       }
@@ -116,30 +131,7 @@ export function useShopSettingsHook() {
         "postgres_changes",
         { event: "*", table: "shop_settings" },
         (payload: any) => {
-          if (payload.new) {
-            const fetchedTheme = payload.new.theme || "dark";
-            const fetchedShopName = payload.new.shop_name || "BarberQueue";
-            const fetchedLogoUrl = payload.new.logo_url;
-
-            localStorage.setItem("barber_theme", fetchedTheme);
-            localStorage.setItem("barber_shop_name", fetchedShopName);
-            if (fetchedLogoUrl)
-              localStorage.setItem("barber_logo_url", fetchedLogoUrl);
-
-            setSettings({
-              theme: fetchedTheme,
-              shopName: fetchedShopName,
-              logoUrl: fetchedLogoUrl,
-              webhookUrl: payload.new.webhook_url,
-              campaignWebhookUrl: payload.new.campaign_webhook_url,
-              trackingUrlBase: payload.new.tracking_url_base,
-              baseQueueTime: payload.new.base_queue_time,
-              isLunchPaused: payload.new.is_lunch_paused ?? false,
-              isPreOpening: payload.new.is_pre_opening ?? false,
-              whatsappNumber: payload.new.whatsapp_number,
-              loading: false,
-            });
-          }
+          if (payload.new) setSettings(mapSettingsRow(payload.new));
         },
       )
       .subscribe();
@@ -185,6 +177,8 @@ export function useShopSettings() {
       isLunchPaused: false,
       isPreOpening: false,
       whatsappNumber: null as string | null,
+      christmasThemeEnabled: true,
+      newYearThemeEnabled: true,
       loading: false,
       setTheme: () => {},
     };

@@ -2,6 +2,7 @@ import { Scissors } from "lucide-react";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { motion } from "motion/react";
+import SeasonalAccessory from "../seasonal/SeasonalAccessory";
 import { ADMIN_PIN_STORAGE_KEY } from "../../services/whatsappService";
 
 interface LoginScreenProps {
@@ -35,18 +36,20 @@ export default function LoginScreen({ shopName, logoUrl, onLogin }: LoginScreenP
         className="w-full max-w-sm space-y-8 rounded-3xl bg-neutral-900 p-8 shadow-2xl"
       >
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-2xl bg-emerald-600 overflow-hidden">
-            {logoUrl ? (
-              <img
-                src={logoUrl}
-                alt={shopName}
-                className="h-full w-full object-cover"
-                referrerPolicy="no-referrer"
-              />
-            ) : (
-              <Scissors className="h-10 w-10 text-white" />
-            )}
-          </div>
+          <SeasonalAccessory size="md" className="mx-auto mb-4 w-fit">
+            <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-emerald-600 overflow-hidden">
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={shopName}
+                  className="h-full w-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <Scissors className="h-10 w-10 text-white" />
+              )}
+            </div>
+          </SeasonalAccessory>
           <h1 className="text-2xl font-bold text-white">{shopName} Admin</h1>
           <p className="text-neutral-400">
             Digite seu PIN de 4 dígitos para acessar

@@ -20,6 +20,7 @@ import AdminClients from "./pages/AdminClients";
 import { Toaster } from "react-hot-toast";
 import { ShopSettingsProvider } from "./hooks/useShopSettings";
 import { BarberServicesProvider } from "./hooks/useBarberServices";
+import SeasonalEffects from "./components/seasonal/SeasonalEffects";
 
 function AppContent() {
   return (
@@ -38,6 +39,7 @@ function AppContent() {
               <Route path="/admin/clients" element={<AdminClients />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            <SeasonalEffects />
           </div>
         </SessionManager>
       </BarberServicesProvider>

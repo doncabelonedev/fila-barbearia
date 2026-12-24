@@ -735,6 +735,8 @@ export default function AdminSettings() {
           </div>
         </section>
 
+        <MarqueeSettings value={marquee} onChange={setMarquee} />
+
         <AgentPromptSettings />
 
         <section className="space-y-4">
@@ -956,8 +958,6 @@ export default function AdminSettings() {
             </p>
           </div>
         </section>
-
-        <MarqueeSettings value={marquee} onChange={setMarquee} />
 
         <WhatsappConnectionSettings />
 

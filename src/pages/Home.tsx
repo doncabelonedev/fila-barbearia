@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import SeasonalAccessory from "../components/seasonal/SeasonalAccessory";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useQueueCount, useShopStatus } from "../hooks/useQueue";
@@ -36,12 +36,8 @@ import { joinedEventFor, webhookService } from "../services/webhookService";
 import ServiceSelectionDialog, {
   calculatePersonDuration,
 } from "../components/ServiceSelectionDialog";
-import {
-  getQueueId,
-  getQueueCode,
-  setQueueSession,
-  clearQueueSession,
-} from "../lib/storage";
+import { findActiveEntryByCustomer } from "../lib/activeQueueEntry";
+import { setCustomerSession, setQueueSession } from "../lib/storage";
 
 /** Teto de pessoas por entrada na fila. */
 const MAX_PEOPLE = 5;
@@ -118,31 +114,6 @@ export default function Home() {
   const closingTimeLabel = closeTime?.slice(0, 5);
   const queueFullMessage = `A fila encheu. Não dá mais tempo de entrar antes do fechamento (${closingTimeLabel}).`;
 
-  useEffect(() => {
-    if (statusLoading) return;
-
-    const storedQueueId = getQueueId();
-    const storedCode = getQueueCode();
-
-    if (!storedQueueId || !storedCode) return;
-
-    supabase
-      .from("queue")
-      .select("id, status")
-      .eq("id", storedQueueId)
-      .maybeSingle()
-      .then(({ data, error }: { data: { id: string; status: string } | null; error: { code: string } | null }) => {
-        if (error && error.code !== "PGRST116") return;
-        if (!data) {
-          clearQueueSession();
-          return;
-        }
-        if (data.status === "waiting" || data.status === "serving") {
-          navigate("/queue");
-        }
-      });
-  }, [statusLoading, navigate]);
-
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (phone.length !== 9 || !phone.startsWith("9")) {
@@ -216,19 +187,12 @@ export default function Home() {
       if (existingCustomer) {
         customerId = existingCustomer.id;
 
-        const { data: activeEntry } = await supabase
-          .from("queue")
-          .select("*")
-          .eq("customer_id", customerId)
-          .in("status", ["waiting", "serving"])
-          .maybeSingle();
+        const activeEntry = await findActiveEntryByCustomer(customerId);
 
         if (activeEntry) {
           toast.success("Você já está na fila!");
-          localStorage.setItem("barber_customer_id", customerId);
+          setCustomerSession(customerId, fullPhone, name);
           setQueueSession(activeEntry.id, activeEntry.code);
-          localStorage.setItem("barber_customer_phone", fullPhone);
-          localStorage.setItem("barber_customer_name", name);
           navigate("/queue");
           return;
         }
@@ -285,6 +249,10 @@ export default function Home() {
       if (queueError) throw queueError;
       if (!queueEntry) throw new Error("Falha ao confirmar entrada na fila.");
 
+      // Antes dos convidados: se um deles falhar, o cliente ja esta na fila.
+      setCustomerSession(customerId, fullPhone, name);
+      setQueueSession(queueEntry.id, queueEntry.code);
+
       for (let i = 1; i < numberOfPeople; i++) {
         const guestPhone = `manual_${Date.now()}_${i}`;
         const guestName = `Convidado de ${name.trim()}`;
@@ -314,11 +282,6 @@ export default function Home() {
         ]);
         if (guestQueueErr) throw guestQueueErr;
       }
-
-      localStorage.setItem("barber_customer_id", customerId);
-      setQueueSession(queueEntry.id, queueEntry.code);
-      localStorage.setItem("barber_customer_phone", fullPhone);
-      localStorage.setItem("barber_customer_name", name);
 
       webhookService.sendJoinedWebhook(
         joinedEventFor(isLunchPaused, isPreOpening),

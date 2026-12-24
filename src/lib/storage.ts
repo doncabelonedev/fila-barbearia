@@ -1,4 +1,5 @@
 const QUEUE_EXPIRY_MS = 8 * 60 * 60 * 1000; // 8 horas
+const CUSTOMER_EXPIRY_MS = 365 * 24 * 60 * 60 * 1000; // 1 ano
 
 function setCookie(name: string, value: string, ms: number) {
   const expires = new Date(Date.now() + ms).toUTCString();
@@ -18,15 +19,26 @@ export function getQueueId(): string | null {
   return localStorage.getItem("barber_queue_id") ?? getCookie("barber_queue_id");
 }
 
-export function getQueueCode(): string | null {
-  return localStorage.getItem("barber_queue_code") ?? getCookie("barber_queue_code");
-}
-
 export function setQueueSession(id: string, code: string) {
   localStorage.setItem("barber_queue_id", id);
   localStorage.setItem("barber_queue_code", code);
   setCookie("barber_queue_id", id, QUEUE_EXPIRY_MS);
   setCookie("barber_queue_code", code, QUEUE_EXPIRY_MS);
+}
+
+/**
+ * Lembra a pessoa neste navegador, como um login. Diferente da entrada na fila,
+ * nao e apagado quando o atendimento termina ou o cliente sai da fila.
+ */
+export function setCustomerSession(id: string, phone: string, name: string) {
+  localStorage.setItem("barber_customer_id", id);
+  localStorage.setItem("barber_customer_phone", phone);
+  localStorage.setItem("barber_customer_name", name);
+  setCookie("barber_customer_id", id, CUSTOMER_EXPIRY_MS);
+}
+
+export function getCustomerId(): string | null {
+  return localStorage.getItem("barber_customer_id") ?? getCookie("barber_customer_id");
 }
 
 export function clearQueueSession() {

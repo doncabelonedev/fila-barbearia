@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import { Loader2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -7,8 +8,11 @@ import {
   useNavigate,
   useLocation,
 } from "react-router-dom";
-import { supabase } from "./lib/supabase";
-import { getQueueId, clearQueueSession } from "./lib/storage";
+import {
+  ActiveQueueEntry,
+  isKnownDevice,
+  restoreActiveEntry,
+} from "./lib/activeQueueEntry";
 import Home from "./pages/Home";
 import QueueStatus from "./pages/QueueStatus";
 import InService from "./pages/InService";
@@ -49,71 +53,84 @@ function AppContent() {
   );
 }
 
-// Componente para gerenciar a sessão global e redirecionamentos automáticos
+/** Intervalo entre tentativas quando a consulta da sessao falha (sem rede). */
+const SESSION_RETRY_MS = 3000;
+
+/** Tela em que o cliente deve estar, conforme a entrada dele na fila. */
+function pathForEntry(entry: ActiveQueueEntry | null): string {
+  if (!entry) return "/";
+  return entry.status === "serving" ? "/in-service" : "/queue";
+}
+
+/**
+ * Mantem o cliente "logado" na fila: ao voltar ao site, leva para a tela certa.
+ * Navegador que ja entrou na fila so ve a home depois de confirmado que o
+ * cliente nao esta mais nela. Sem rede, continua tentando.
+ */
 function SessionManager({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
-  const location = useLocation();
+  const { pathname } = useLocation();
+  const isAdminArea = pathname.startsWith("/admin");
+  const [isSessionChecked, setIsSessionChecked] = useState(
+    () => !isKnownDevice(),
+  );
 
   useEffect(() => {
-    if (location.pathname.startsWith("/admin")) return;
+    if (isAdminArea) return;
+
+    let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
     async function checkSession() {
-      const queueId = getQueueId();
-      if (!queueId) return;
-
-      const { data, error } = await supabase
-        .from("queue")
-        .select("status")
-        .eq("id", queueId)
-        .single();
-
-      if (error && error.code !== "PGRST116") {
+      clearTimeout(retryTimer);
+      if (!isKnownDevice()) {
+        setIsSessionChecked(true);
         return;
       }
 
-      if (error || !data) {
-        clearQueueSession();
-        if (location.pathname !== "/") {
-          navigate("/");
-        }
-        return;
-      }
+      try {
+        const expectedPath = pathForEntry(await restoreActiveEntry());
+        if (cancelled) return;
 
-      if (data.status === "waiting") {
-        if (location.pathname !== "/queue") {
-          navigate("/queue");
-        }
-      } else if (data.status === "serving") {
-        if (location.pathname !== "/in-service") {
-          navigate("/in-service");
-        }
-      } else if (data.status === "completed" || data.status === "cancelled") {
-        clearQueueSession();
-
-        if (
-          location.pathname === "/queue" ||
-          location.pathname === "/in-service"
-        ) {
-          navigate("/");
-        }
+        // Ao mudar de tela este efeito roda de novo e so entao libera a pagina,
+        // para a home nao piscar antes do redirecionamento.
+        if (pathname !== expectedPath) navigate(expectedPath, { replace: true });
+        else setIsSessionChecked(true);
+      } catch (error) {
+        console.warn("Falha ao verificar a sessao, tentando de novo:", error);
+        if (cancelled) return;
+        clearTimeout(retryTimer);
+        retryTimer = setTimeout(checkSession, SESSION_RETRY_MS);
       }
     }
 
     checkSession();
 
     const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        checkSession();
-      }
+      if (document.visibilityState === "visible") checkSession();
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
+      cancelled = true;
+      clearTimeout(retryTimer);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [location.pathname, navigate]);
+  }, [pathname, isAdminArea, navigate]);
 
+  if (!isAdminArea && !isSessionChecked) return <SessionLoading />;
   return <>{children}</>;
+}
+
+function SessionLoading() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center space-y-4 bg-neutral-950">
+      <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+      <p className="animate-pulse font-medium text-neutral-400">
+        Verificando seu lugar na fila...
+      </p>
+    </div>
+  );
 }
 
 export default function App() {

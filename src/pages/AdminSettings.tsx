@@ -520,356 +520,6 @@ export default function AdminSettings() {
       <main className="mx-auto max-w-4xl p-4 space-y-8">
         <section className="space-y-4">
           <div className="flex items-center space-x-2">
-            <Store className="h-6 w-6 text-emerald-600" />
-            <h2 className="text-xl font-bold text-white">
-              Identidade da Barbearia
-            </h2>
-          </div>
-          <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
-            <div>
-              <label className="block text-sm font-bold text-neutral-300 mb-1">
-                Nome da Barbearia
-              </label>
-              <input
-                type="text"
-                value={shopName}
-                onChange={(e) => setShopName(e.target.value)}
-                placeholder="Ex: BarberQueue"
-                className="w-full rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-neutral-300 mb-1">
-                Logo da Barbearia
-              </label>
-              <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4 items-start">
-                <div className="flex-1 space-y-4">
-                  <label className="flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-700 bg-neutral-800 p-6 text-neutral-400 hover:border-emerald-500 hover:bg-neutral-700/50 hover:text-emerald-500 transition-all">
-                    <Upload className="mb-2 h-8 w-8" />
-                    <span className="text-sm font-bold">
-                      Clique para escolher uma imagem
-                    </span>
-                    <input
-                      type="file"
-                      className="hidden"
-                      accept="image/*"
-                      onChange={handleLogoUpload}
-                      disabled={saving}
-                    />
-                  </label>
-                  <p className="text-xs text-neutral-500">
-                    Recomendado: PNG ou SVG com fundo transparente. Máximo de
-                    2MB.
-                  </p>
-                </div>
-                {logoUrl && (
-                  <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-2xl border border-neutral-700 bg-neutral-800 p-3">
-                    <img
-                      src={logoUrl}
-                      alt="Preview"
-                      className="h-full w-full object-contain"
-                      referrerPolicy="no-referrer"
-                      onError={(e) =>
-                        (e.currentTarget.src =
-                          "https://picsum.photos/seed/barber/100/100")
-                      }
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <div className="flex items-center space-x-2">
-            <Sparkles className="h-6 w-6 text-emerald-600" />
-            <h2 className="text-xl font-bold text-white">Temas de Fim de Ano</h2>
-          </div>
-          <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
-            <SettingToggle
-              title="Natal"
-              description={`Neve e gorro natalino, de ${SEASON_PERIOD_LABELS.christmas}.`}
-              checked={christmasThemeEnabled}
-              onChange={setChristmasThemeEnabled}
-            />
-            <SettingToggle
-              title="Ano Novo"
-              description={`Fogos e champanhe, de ${SEASON_PERIOD_LABELS.newYear}.`}
-              checked={newYearThemeEnabled}
-              onChange={setNewYearThemeEnabled}
-            />
-            <p className="text-xs text-neutral-500">
-              Aparece na entrada da fila, no acompanhamento e no painel. Para
-              ver antes do período, abra o site com <code>?tema=natal</code> ou{" "}
-              <code>?tema=ano-novo</code> no fim do endereço.
-            </p>
-          </div>
-        </section>
-
-        <MarqueeSettings value={marquee} onChange={setMarquee} />
-
-        <WhatsappConnectionSettings />
-
-        <section className="space-y-4">
-          <div className="flex items-center space-x-2">
-            <MessageCircle className="h-6 w-6 text-emerald-600" />
-            <h2 className="text-xl font-bold text-white">Comunicação</h2>
-          </div>
-          <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
-            <div>
-              <label className="block text-sm font-bold text-neutral-300 mb-1">
-                Número do WhatsApp
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  value={whatsappNumber}
-                  onChange={(e) => setWhatsappNumber(e.target.value)}
-                  placeholder="+5521999999999"
-                  className="w-full rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
-                />
-              </div>
-              <p className="mt-2 text-xs text-neutral-500">
-                Inclua o código do país e DDD (ex: +5521999999999)
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <div className="flex items-center space-x-2">
-            <Webhook className="h-6 w-6 text-emerald-600" />
-            <h2 className="text-xl font-bold text-white">Integração Webhook</h2>
-          </div>
-          <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
-            <div>
-              <label className="block text-sm font-bold text-neutral-300 mb-1">
-                URL do Webhook
-              </label>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="url"
-                  value={webhookUrl}
-                  onChange={(e) => setWebhookUrl(e.target.value)}
-                  placeholder="https://seu-webhook.com/endpoint"
-                  className="flex-1 rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
-                />
-                <select
-                  id="testEventType"
-                  value={testEventType}
-                  onChange={(e) => setTestEventType(e.target.value as any)}
-                  className="rounded-xl border border-neutral-700 bg-neutral-800 px-3 py-3 text-sm text-white outline-none focus:border-emerald-500 transition-all"
-                >
-                  <option value="JOINED">JOINED</option>
-                  <option value="NEAR">NEAR</option>
-                  <option value="NEXT">NEXT</option>
-                  <option value="UPDATE">UPDATE</option>
-                  <option value="DELAYED">DELAYED</option>
-                </select>
-                <button
-                  onClick={handleTestWebhook}
-                  disabled={isTestingWebhook || !webhookUrl}
-                  className="px-4 py-3 bg-neutral-700 text-neutral-200 rounded-xl font-medium hover:bg-neutral-600 disabled:opacity-50 transition-colors whitespace-nowrap"
-                >
-                  {isTestingWebhook ? "Testando..." : "Testar Envio"}
-                </button>
-              </div>
-              {webhookTestResult && (
-                <p
-                  className={`mt-2 text-sm font-medium ${webhookTestResult.success ? "text-emerald-400" : "text-red-500"}`}
-                >
-                  {webhookTestResult.message}
-                </p>
-              )}
-              <p className="mt-2 text-xs text-neutral-500">
-                URL que receberá os eventos de atualização da fila (JOINED,
-                NEAR, NEXT, UPDATE, DELAYED).
-              </p>
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-neutral-300 mb-1">
-                URL do Webhook — Campanhas
-              </label>
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="url"
-                  value={campaignWebhookUrl}
-                  onChange={(e) => setCampaignWebhookUrl(e.target.value)}
-                  placeholder="https://seu-webhook.com/campanha"
-                  className="flex-1 rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
-                />
-                <button
-                  onClick={handleTestCampaignWebhook}
-                  disabled={isTestingCampaignWebhook || !campaignWebhookUrl}
-                  className="px-4 py-3 bg-neutral-700 text-neutral-200 rounded-xl font-medium hover:bg-neutral-600 disabled:opacity-50 transition-colors whitespace-nowrap"
-                >
-                  {isTestingCampaignWebhook ? "Testando..." : "Testar Envio"}
-                </button>
-              </div>
-              {campaignWebhookTestResult && (
-                <p
-                  className={`mt-2 text-sm font-medium ${campaignWebhookTestResult.success ? "text-emerald-400" : "text-red-500"}`}
-                >
-                  {campaignWebhookTestResult.message}
-                </p>
-              )}
-              <p className="mt-2 text-xs text-neutral-500">
-                URL que receberá os disparos de campanhas em massa (tela
-                Campanhas).
-              </p>
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-neutral-300 mb-1">
-                URL de Rastreamento (Tracking URL)
-              </label>
-              <input
-                type="url"
-                value={trackingUrlBase}
-                onChange={(e) => setTrackingUrlBase(e.target.value)}
-                placeholder="https://meuapp.com"
-                className="w-full rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
-              />
-              <p className="mt-2 text-xs text-neutral-500">
-                URL exata enviada no webhook para o cliente acompanhar a fila.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Scissors className="h-6 w-6 text-emerald-600" />
-              <h2 className="text-xl font-bold text-white">Serviços</h2>
-            </div>
-            <button
-              onClick={() => setAddingService(true)}
-              className="flex items-center rounded-xl bg-white px-4 py-2 text-sm font-bold text-neutral-900 shadow-md hover:bg-neutral-200"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              Adicionar Serviço
-            </button>
-          </div>
-
-          <div className="grid gap-3">
-            {addingService && (
-              <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-neutral-900 p-4 shadow-sm border border-emerald-700/60">
-                <input
-                  type="text"
-                  value={newServiceLabel}
-                  onChange={(e) => setNewServiceLabel(e.target.value)}
-                  placeholder="Nome do serviço"
-                  className="min-w-[160px] flex-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
-                  autoFocus
-                />
-                <label className="flex items-center space-x-2">
-                  <span className="text-sm text-neutral-400 whitespace-nowrap">
-                    Duração (min)
-                  </span>
-                  <input
-                    type="number"
-                    min={1}
-                    value={newServiceDuration}
-                    onChange={(e) =>
-                      setNewServiceDuration(
-                        Math.max(1, Math.floor(Number(e.target.value) || 0)),
-                      )
-                    }
-                    className="w-20 rounded-lg border border-neutral-700 bg-neutral-800 px-2 py-1 text-sm text-white outline-none focus:border-emerald-500"
-                  />
-                </label>
-                <div className="flex gap-2">
-                  <button
-                    onClick={handleAddService}
-                    className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-700"
-                  >
-                    Salvar
-                  </button>
-                  <button
-                    onClick={() => {
-                      setAddingService(false);
-                      setNewServiceLabel("");
-                      setNewServiceDuration(30);
-                    }}
-                    className="rounded-lg bg-neutral-800 px-3 py-2 text-sm font-medium text-neutral-400 hover:bg-neutral-700"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {services.map((svc) => (
-              <div
-                key={svc.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-neutral-900 p-4 shadow-sm border border-neutral-800"
-              >
-                <input
-                  type="text"
-                  value={svc.label}
-                  onChange={(e) =>
-                    handleServiceFieldChange(svc.id, "label", e.target.value)
-                  }
-                  onBlur={() => persistService(svc.id)}
-                  className="min-w-[140px] flex-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500"
-                />
-
-                <div className="flex items-center space-x-4">
-                  <label className="flex items-center space-x-2">
-                    <span className="text-sm text-neutral-400 whitespace-nowrap">
-                      Duração (min)
-                    </span>
-                    <input
-                      type="number"
-                      min={1}
-                      value={svc.duration_minutes}
-                      onChange={(e) =>
-                        handleServiceFieldChange(
-                          svc.id,
-                          "duration_minutes",
-                          Math.max(1, Math.floor(Number(e.target.value) || 0)),
-                        )
-                      }
-                      onBlur={() => persistService(svc.id)}
-                      className="w-20 rounded-lg border border-neutral-700 bg-neutral-800 px-2 py-1 text-sm text-white outline-none focus:border-emerald-500"
-                    />
-                  </label>
-
-                  <label className="flex items-center space-x-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={svc.is_active}
-                      onChange={() =>
-                        toggleServiceActive(svc.id, svc.is_active)
-                      }
-                      className="h-5 w-5 rounded border-neutral-700 text-emerald-600 focus:ring-emerald-500 bg-neutral-800"
-                    />
-                    <span className="text-sm font-medium text-neutral-400">
-                      Ativo
-                    </span>
-                  </label>
-
-                  <button
-                    onClick={() => handleDeleteService(svc.id)}
-                    className="rounded-lg p-2 text-red-500 hover:bg-red-900/20 transition-colors"
-                  >
-                    <Trash2 className="h-5 w-5" />
-                  </button>
-                </div>
-              </div>
-            ))}
-
-            {services.length === 0 && !addingService && (
-              <div className="rounded-2xl border-2 border-dashed border-neutral-800 p-8 text-center text-neutral-600">
-                Nenhum serviço cadastrado.
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <div className="flex items-center space-x-2">
             <Clock className="h-6 w-6 text-emerald-600" />
             <h2 className="text-xl font-bold text-white">Horário Semanal</h2>
           </div>
@@ -1086,6 +736,356 @@ export default function AdminSettings() {
         </section>
 
         <AgentPromptSettings />
+
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Scissors className="h-6 w-6 text-emerald-600" />
+              <h2 className="text-xl font-bold text-white">Serviços</h2>
+            </div>
+            <button
+              onClick={() => setAddingService(true)}
+              className="flex items-center rounded-xl bg-white px-4 py-2 text-sm font-bold text-neutral-900 shadow-md hover:bg-neutral-200"
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Adicionar Serviço
+            </button>
+          </div>
+
+          <div className="grid gap-3">
+            {addingService && (
+              <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-neutral-900 p-4 shadow-sm border border-emerald-700/60">
+                <input
+                  type="text"
+                  value={newServiceLabel}
+                  onChange={(e) => setNewServiceLabel(e.target.value)}
+                  placeholder="Nome do serviço"
+                  className="min-w-[160px] flex-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500"
+                  autoFocus
+                />
+                <label className="flex items-center space-x-2">
+                  <span className="text-sm text-neutral-400 whitespace-nowrap">
+                    Duração (min)
+                  </span>
+                  <input
+                    type="number"
+                    min={1}
+                    value={newServiceDuration}
+                    onChange={(e) =>
+                      setNewServiceDuration(
+                        Math.max(1, Math.floor(Number(e.target.value) || 0)),
+                      )
+                    }
+                    className="w-20 rounded-lg border border-neutral-700 bg-neutral-800 px-2 py-1 text-sm text-white outline-none focus:border-emerald-500"
+                  />
+                </label>
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleAddService}
+                    className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-700"
+                  >
+                    Salvar
+                  </button>
+                  <button
+                    onClick={() => {
+                      setAddingService(false);
+                      setNewServiceLabel("");
+                      setNewServiceDuration(30);
+                    }}
+                    className="rounded-lg bg-neutral-800 px-3 py-2 text-sm font-medium text-neutral-400 hover:bg-neutral-700"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {services.map((svc) => (
+              <div
+                key={svc.id}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-neutral-900 p-4 shadow-sm border border-neutral-800"
+              >
+                <input
+                  type="text"
+                  value={svc.label}
+                  onChange={(e) =>
+                    handleServiceFieldChange(svc.id, "label", e.target.value)
+                  }
+                  onBlur={() => persistService(svc.id)}
+                  className="min-w-[140px] flex-1 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-sm font-bold text-white outline-none focus:border-emerald-500"
+                />
+
+                <div className="flex items-center space-x-4">
+                  <label className="flex items-center space-x-2">
+                    <span className="text-sm text-neutral-400 whitespace-nowrap">
+                      Duração (min)
+                    </span>
+                    <input
+                      type="number"
+                      min={1}
+                      value={svc.duration_minutes}
+                      onChange={(e) =>
+                        handleServiceFieldChange(
+                          svc.id,
+                          "duration_minutes",
+                          Math.max(1, Math.floor(Number(e.target.value) || 0)),
+                        )
+                      }
+                      onBlur={() => persistService(svc.id)}
+                      className="w-20 rounded-lg border border-neutral-700 bg-neutral-800 px-2 py-1 text-sm text-white outline-none focus:border-emerald-500"
+                    />
+                  </label>
+
+                  <label className="flex items-center space-x-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={svc.is_active}
+                      onChange={() =>
+                        toggleServiceActive(svc.id, svc.is_active)
+                      }
+                      className="h-5 w-5 rounded border-neutral-700 text-emerald-600 focus:ring-emerald-500 bg-neutral-800"
+                    />
+                    <span className="text-sm font-medium text-neutral-400">
+                      Ativo
+                    </span>
+                  </label>
+
+                  <button
+                    onClick={() => handleDeleteService(svc.id)}
+                    className="rounded-lg p-2 text-red-500 hover:bg-red-900/20 transition-colors"
+                  >
+                    <Trash2 className="h-5 w-5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {services.length === 0 && !addingService && (
+              <div className="rounded-2xl border-2 border-dashed border-neutral-800 p-8 text-center text-neutral-600">
+                Nenhum serviço cadastrado.
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center space-x-2">
+            <Store className="h-6 w-6 text-emerald-600" />
+            <h2 className="text-xl font-bold text-white">
+              Identidade da Barbearia
+            </h2>
+          </div>
+          <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
+            <div>
+              <label className="block text-sm font-bold text-neutral-300 mb-1">
+                Nome da Barbearia
+              </label>
+              <input
+                type="text"
+                value={shopName}
+                onChange={(e) => setShopName(e.target.value)}
+                placeholder="Ex: BarberQueue"
+                className="w-full rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-neutral-300 mb-1">
+                Logo da Barbearia
+              </label>
+              <div className="flex flex-col space-y-4 sm:flex-row sm:space-y-0 sm:space-x-4 items-start">
+                <div className="flex-1 space-y-4">
+                  <label className="flex w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-700 bg-neutral-800 p-6 text-neutral-400 hover:border-emerald-500 hover:bg-neutral-700/50 hover:text-emerald-500 transition-all">
+                    <Upload className="mb-2 h-8 w-8" />
+                    <span className="text-sm font-bold">
+                      Clique para escolher uma imagem
+                    </span>
+                    <input
+                      type="file"
+                      className="hidden"
+                      accept="image/*"
+                      onChange={handleLogoUpload}
+                      disabled={saving}
+                    />
+                  </label>
+                  <p className="text-xs text-neutral-500">
+                    Recomendado: PNG ou SVG com fundo transparente. Máximo de
+                    2MB.
+                  </p>
+                </div>
+                {logoUrl && (
+                  <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-2xl border border-neutral-700 bg-neutral-800 p-3">
+                    <img
+                      src={logoUrl}
+                      alt="Preview"
+                      className="h-full w-full object-contain"
+                      referrerPolicy="no-referrer"
+                      onError={(e) =>
+                        (e.currentTarget.src =
+                          "https://picsum.photos/seed/barber/100/100")
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center space-x-2">
+            <Sparkles className="h-6 w-6 text-emerald-600" />
+            <h2 className="text-xl font-bold text-white">Temas de Fim de Ano</h2>
+          </div>
+          <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
+            <SettingToggle
+              title="Natal"
+              description={`Neve e gorro natalino, de ${SEASON_PERIOD_LABELS.christmas}.`}
+              checked={christmasThemeEnabled}
+              onChange={setChristmasThemeEnabled}
+            />
+            <SettingToggle
+              title="Ano Novo"
+              description={`Fogos e champanhe, de ${SEASON_PERIOD_LABELS.newYear}.`}
+              checked={newYearThemeEnabled}
+              onChange={setNewYearThemeEnabled}
+            />
+            <p className="text-xs text-neutral-500">
+              Aparece na entrada da fila, no acompanhamento e no painel. Para
+              ver antes do período, abra o site com <code>?tema=natal</code> ou{" "}
+              <code>?tema=ano-novo</code> no fim do endereço.
+            </p>
+          </div>
+        </section>
+
+        <MarqueeSettings value={marquee} onChange={setMarquee} />
+
+        <WhatsappConnectionSettings />
+
+        <section className="space-y-4">
+          <div className="flex items-center space-x-2">
+            <MessageCircle className="h-6 w-6 text-emerald-600" />
+            <h2 className="text-xl font-bold text-white">Comunicação</h2>
+          </div>
+          <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
+            <div>
+              <label className="block text-sm font-bold text-neutral-300 mb-1">
+                Número do WhatsApp
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={whatsappNumber}
+                  onChange={(e) => setWhatsappNumber(e.target.value)}
+                  placeholder="+5521999999999"
+                  className="w-full rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
+                />
+              </div>
+              <p className="mt-2 text-xs text-neutral-500">
+                Inclua o código do país e DDD (ex: +5521999999999)
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center space-x-2">
+            <Webhook className="h-6 w-6 text-emerald-600" />
+            <h2 className="text-xl font-bold text-white">Integração Webhook</h2>
+          </div>
+          <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
+            <div>
+              <label className="block text-sm font-bold text-neutral-300 mb-1">
+                URL do Webhook
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  value={webhookUrl}
+                  onChange={(e) => setWebhookUrl(e.target.value)}
+                  placeholder="https://seu-webhook.com/endpoint"
+                  className="flex-1 rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
+                />
+                <select
+                  id="testEventType"
+                  value={testEventType}
+                  onChange={(e) => setTestEventType(e.target.value as any)}
+                  className="rounded-xl border border-neutral-700 bg-neutral-800 px-3 py-3 text-sm text-white outline-none focus:border-emerald-500 transition-all"
+                >
+                  <option value="JOINED">JOINED</option>
+                  <option value="NEAR">NEAR</option>
+                  <option value="NEXT">NEXT</option>
+                  <option value="UPDATE">UPDATE</option>
+                  <option value="DELAYED">DELAYED</option>
+                </select>
+                <button
+                  onClick={handleTestWebhook}
+                  disabled={isTestingWebhook || !webhookUrl}
+                  className="px-4 py-3 bg-neutral-700 text-neutral-200 rounded-xl font-medium hover:bg-neutral-600 disabled:opacity-50 transition-colors whitespace-nowrap"
+                >
+                  {isTestingWebhook ? "Testando..." : "Testar Envio"}
+                </button>
+              </div>
+              {webhookTestResult && (
+                <p
+                  className={`mt-2 text-sm font-medium ${webhookTestResult.success ? "text-emerald-400" : "text-red-500"}`}
+                >
+                  {webhookTestResult.message}
+                </p>
+              )}
+              <p className="mt-2 text-xs text-neutral-500">
+                URL que receberá os eventos de atualização da fila (JOINED,
+                NEAR, NEXT, UPDATE, DELAYED).
+              </p>
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-neutral-300 mb-1">
+                URL do Webhook — Campanhas
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  value={campaignWebhookUrl}
+                  onChange={(e) => setCampaignWebhookUrl(e.target.value)}
+                  placeholder="https://seu-webhook.com/campanha"
+                  className="flex-1 rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
+                />
+                <button
+                  onClick={handleTestCampaignWebhook}
+                  disabled={isTestingCampaignWebhook || !campaignWebhookUrl}
+                  className="px-4 py-3 bg-neutral-700 text-neutral-200 rounded-xl font-medium hover:bg-neutral-600 disabled:opacity-50 transition-colors whitespace-nowrap"
+                >
+                  {isTestingCampaignWebhook ? "Testando..." : "Testar Envio"}
+                </button>
+              </div>
+              {campaignWebhookTestResult && (
+                <p
+                  className={`mt-2 text-sm font-medium ${campaignWebhookTestResult.success ? "text-emerald-400" : "text-red-500"}`}
+                >
+                  {campaignWebhookTestResult.message}
+                </p>
+              )}
+              <p className="mt-2 text-xs text-neutral-500">
+                URL que receberá os disparos de campanhas em massa (tela
+                Campanhas).
+              </p>
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-neutral-300 mb-1">
+                URL de Rastreamento (Tracking URL)
+              </label>
+              <input
+                type="url"
+                value={trackingUrlBase}
+                onChange={(e) => setTrackingUrlBase(e.target.value)}
+                placeholder="https://meuapp.com"
+                className="w-full rounded-xl border border-neutral-700 bg-neutral-800 px-4 py-3 text-lg text-white outline-none focus:border-emerald-500 transition-all"
+              />
+              <p className="mt-2 text-xs text-neutral-500">
+                URL exata enviada no webhook para o cliente acompanhar a fila.
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );

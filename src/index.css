@@ -3,6 +3,15 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Letreiro: a duracao real vem do componente, conforme o tamanho do texto. */
+  --animate-marquee: marquee 24s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
 }
 
 @variant dark (&:where(.dark, .dark *));

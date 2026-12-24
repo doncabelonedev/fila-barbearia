@@ -89,11 +89,18 @@ create table IF NOT EXISTS public.shop_settings (
   -- Temas sazonais (V06). Calendário em src/lib/seasonalTheme.ts.
   christmas_theme_enabled boolean not null default true,
   new_year_theme_enabled boolean not null default true,
+  -- Letreiro do topo do site (V07). Cores em src/lib/marquee.ts.
+  marquee_enabled boolean not null default false,
+  marquee_text text not null default ''::text,
+  marquee_color text not null default 'gold'::text,
   constraint shop_settings_pkey primary key (id),
   constraint shop_settings_manual_status_check check (
     (
       manual_status = any (array['auto'::text, 'open'::text, 'closed'::text])
     )
+  ),
+  constraint shop_settings_marquee_color_check check (
+    (marquee_color = any (array['gold'::text, 'green'::text, 'red'::text, 'blue'::text]))
   ),
   constraint theme_check check (
     (theme = any (array['light'::text, 'dark'::text]))

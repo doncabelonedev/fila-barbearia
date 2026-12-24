@@ -17,8 +17,11 @@ import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import AgentPromptSettings from "../components/AgentPromptSettings";
+import SettingToggle from "../components/admin/SettingToggle";
+import MarqueeSettings from "../components/marquee/MarqueeSettings";
 import WhatsappConnectionSettings from "../components/WhatsappConnectionSettings";
 import { WEEKDAYS } from "../constants/constants";
+import { DEFAULT_MARQUEE, mapMarqueeRow } from "../lib/marquee";
 import { SEASON_PERIOD_LABELS } from "../lib/seasonalTheme";
 import {
   BarberService,
@@ -45,6 +48,7 @@ export default function AdminSettings() {
   const [baseQueueTime, setBaseQueueTime] = useState(30);
   const [christmasThemeEnabled, setChristmasThemeEnabled] = useState(true);
   const [newYearThemeEnabled, setNewYearThemeEnabled] = useState(true);
+  const [marquee, setMarquee] = useState(DEFAULT_MARQUEE);
   const [isTestingWebhook, setIsTestingWebhook] = useState(false);
   const [webhookTestResult, setWebhookTestResult] = useState<{
     success: boolean;
@@ -86,7 +90,7 @@ export default function AdminSettings() {
       const { data: settings } = await supabase
         .from("shop_settings")
         .select(
-          "whatsapp_number, shop_name, logo_url, webhook_url, campaign_webhook_url, tracking_url_base, base_queue_time, christmas_theme_enabled, new_year_theme_enabled",
+          "whatsapp_number, shop_name, logo_url, webhook_url, campaign_webhook_url, tracking_url_base, base_queue_time, christmas_theme_enabled, new_year_theme_enabled, marquee_enabled, marquee_text, marquee_color",
         )
         .limit(1)
         .maybeSingle();
@@ -118,6 +122,7 @@ export default function AdminSettings() {
       if (settings) {
         setChristmasThemeEnabled(settings.christmas_theme_enabled ?? true);
         setNewYearThemeEnabled(settings.new_year_theme_enabled ?? true);
+        setMarquee(mapMarqueeRow(settings));
       }
 
       setLoading(false);
@@ -153,6 +158,9 @@ export default function AdminSettings() {
         base_queue_time: baseQueueTime,
         christmas_theme_enabled: christmasThemeEnabled,
         new_year_theme_enabled: newYearThemeEnabled,
+        marquee_enabled: marquee.enabled,
+        marquee_text: marquee.text.trim(),
+        marquee_color: marquee.color,
       };
       const { data: current } = await supabase
         .from("shop_settings")
@@ -579,13 +587,13 @@ export default function AdminSettings() {
             <h2 className="text-xl font-bold text-white">Temas de Fim de Ano</h2>
           </div>
           <div className="rounded-2xl bg-neutral-900 p-6 shadow-sm border border-neutral-800 space-y-4">
-            <SeasonalThemeToggle
+            <SettingToggle
               title="Natal"
               description={`Neve e gorro natalino, de ${SEASON_PERIOD_LABELS.christmas}.`}
               checked={christmasThemeEnabled}
               onChange={setChristmasThemeEnabled}
             />
-            <SeasonalThemeToggle
+            <SettingToggle
               title="Ano Novo"
               description={`Fogos e champanhe, de ${SEASON_PERIOD_LABELS.newYear}.`}
               checked={newYearThemeEnabled}
@@ -598,6 +606,8 @@ export default function AdminSettings() {
             </p>
           </div>
         </section>
+
+        <MarqueeSettings value={marquee} onChange={setMarquee} />
 
         <WhatsappConnectionSettings />
 
@@ -1078,32 +1088,5 @@ export default function AdminSettings() {
         <AgentPromptSettings />
       </main>
     </div>
-  );
-}
-
-function SeasonalThemeToggle({
-  title,
-  description,
-  checked,
-  onChange,
-}: {
-  title: string;
-  description: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className="flex cursor-pointer items-center justify-between gap-4">
-      <div>
-        <p className="text-sm font-bold text-neutral-300">{title}</p>
-        <p className="text-xs text-neutral-500">{description}</p>
-      </div>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="h-5 w-5 shrink-0 rounded border-neutral-700 text-emerald-600 focus:ring-emerald-500 bg-neutral-800"
-      />
-    </label>
   );
 }

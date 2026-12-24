@@ -21,6 +21,8 @@ Fila digital para uma barbearia com apenas 1 barbeiro.
 
 - Temas de fim de ano: Natal (neve + gorro) de 18/12 00h ate 25/12 23h; Ano Novo (fogos + champanhe) de 26/12 00h ate 01/01 23h; fora disso, site normal. Aparecem na entrada da fila, no acompanhamento e no painel. Cada um liga/desliga em Configuracoes (`shop_settings.christmas_theme_enabled` / `new_year_theme_enabled`). Calendario em `src/lib/seasonalTheme.ts`; efeitos com as libs `react-snowfall` e `@fireworks-js/react` em `src/components/seasonal/`. `?tema=natal` ou `?tema=ano-novo` na URL forca o tema para pre-visualizar.
 
+- Letreiro: aviso rolando, fixo no topo das telas do cliente (entrada da fila, acompanhamento e atendimento; nao aparece no painel). Em Configuracoes o barbeiro liga/desliga, escreve o texto e escolhe entre 4 cores (`shop_settings.marquee_enabled` / `marquee_text` / `marquee_color`). Sem texto nao aparece. Cores e velocidade em `src/lib/marquee.ts`; componentes em `src/components/marquee/`.
+
 - Conexao do WhatsApp (WAHA): em Configuracoes o barbeiro conecta o numero lendo um QR Code. O navegador nunca fala direto com o WAHA: chama `/api/whatsapp` (funcoes da Vercel em `api/`), que usam `server/waha.ts` com a API key no servidor e conferem o PIN do barbeiro (cabecalho `x-admin-pin` = `VITE_ADMIN_PIN`). Sessao unica `WAHA_SESSION` (padrao `default`), a mesma do n8n. Com `WAHA_WEBHOOK_URL` preenchida, conectar grava na sessao o webhook do agente (eventos `message` e `message.any`). No `npm run dev`, `server/viteDevApi.ts` serve as funcoes de `api/`.
 
 # Locais de hospedagem

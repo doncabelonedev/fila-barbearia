@@ -6,6 +6,7 @@ import React, {
   useEffect,
   useLayoutEffect,
 } from "react";
+import { DEFAULT_MARQUEE, mapMarqueeRow, MarqueeConfig } from "../lib/marquee";
 import { supabase } from "../lib/supabase";
 
 interface ShopSettingsContextType {
@@ -21,6 +22,7 @@ interface ShopSettingsContextType {
   whatsappNumber: string | null;
   christmasThemeEnabled: boolean;
   newYearThemeEnabled: boolean;
+  marquee: MarqueeConfig;
   loading: boolean;
   setTheme: (theme: "light" | "dark") => void;
 }
@@ -30,7 +32,7 @@ const ShopSettingsContext = createContext<ShopSettingsContextType | undefined>(
 );
 
 const SETTINGS_COLUMNS =
-  "theme, shop_name, logo_url, whatsapp_number, webhook_url, campaign_webhook_url, tracking_url_base, base_queue_time, is_lunch_paused, is_pre_opening, christmas_theme_enabled, new_year_theme_enabled";
+  "theme, shop_name, logo_url, whatsapp_number, webhook_url, campaign_webhook_url, tracking_url_base, base_queue_time, is_lunch_paused, is_pre_opening, christmas_theme_enabled, new_year_theme_enabled, marquee_enabled, marquee_text, marquee_color";
 
 /**
  * Converte a linha de `shop_settings` no estado do contexto e guarda no
@@ -59,6 +61,7 @@ function mapSettingsRow(row: any) {
     whatsappNumber: row.whatsapp_number,
     christmasThemeEnabled: row.christmas_theme_enabled ?? true,
     newYearThemeEnabled: row.new_year_theme_enabled ?? true,
+    marquee: mapMarqueeRow(row),
     loading: false,
   };
 }
@@ -101,6 +104,7 @@ export function useShopSettingsHook() {
     whatsappNumber: null as string | null,
     christmasThemeEnabled: true,
     newYearThemeEnabled: true,
+    marquee: DEFAULT_MARQUEE,
     loading: true,
   });
 
@@ -179,6 +183,7 @@ export function useShopSettings() {
       whatsappNumber: null as string | null,
       christmasThemeEnabled: true,
       newYearThemeEnabled: true,
+      marquee: DEFAULT_MARQUEE,
       loading: false,
       setTheme: () => {},
     };

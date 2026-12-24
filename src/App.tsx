@@ -20,6 +20,7 @@ import AdminClients from "./pages/AdminClients";
 import { Toaster } from "react-hot-toast";
 import { ShopSettingsProvider } from "./hooks/useShopSettings";
 import { BarberServicesProvider } from "./hooks/useBarberServices";
+import SiteMarquee from "./components/marquee/SiteMarquee";
 import SeasonalEffects from "./components/seasonal/SeasonalEffects";
 
 function AppContent() {
@@ -28,6 +29,7 @@ function AppContent() {
       <BarberServicesProvider>
         <SessionManager>
           <div className="min-h-screen font-sans transition-colors duration-300 bg-neutral-950 text-neutral-50">
+            <SiteMarquee />
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/queue" element={<QueueStatus />} />
